@@ -1,0 +1,59 @@
+/* Tampilan tambahan: warna mengikuti logo, sudut lebih lembut, ada animasi halus. */
+:root {
+  --navy: #33250f;
+  --teal: #9a6500;
+  --teal-dark: #7c5100;
+  --teal-soft: #fcf1d9;
+  --bg: #faf7f1;
+  --line: #eee6d8;
+  --ink: #32281a;
+  --muted: #7d715f;
+  --radius: 20px;
+  --shadow: 0 2px 6px rgba(80, 55, 10, .06), 0 10px 30px rgba(80, 55, 10, .08);
+}
+
+/* Login */
+.login {
+  background:
+    radial-gradient(circle at 15% 20%, rgba(212, 144, 0, .45), transparent 45%),
+    radial-gradient(circle at 85% 85%, rgba(212, 144, 0, .28), transparent 45%),
+    var(--navy);
+}
+.login form { padding: 32px; border: 0; border-radius: 26px; text-align: center; animation: muncul .5s ease both; }
+.login label { text-align: left; }
+.login-logo { width: 130px; height: 130px; margin: 0 auto 6px; object-fit: contain; }
+.login .btn { padding: 12px; }
+
+/* Sidebar */
+.side { background: linear-gradient(175deg, #3d2d13, #261b0a); }
+.logo { width: 52px; height: 52px; flex-shrink: 0; padding: 3px; border-radius: 14px; background: #fff; object-fit: contain; }
+.brand small { color: #d9c59c; }
+.nav { border-radius: 12px; color: #e8dcc4; transition: background .2s, transform .2s; }
+.nav:hover { transform: translateX(4px); }
+.nav.active { background: linear-gradient(135deg, #b87a00, #8a5a00); box-shadow: 0 6px 16px rgba(0, 0, 0, .25); }
+.user { color: #e8dcc4; }
+
+/* Tombol & input */
+.btn { border-radius: 999px; transition: transform .15s, box-shadow .2s, background .2s; }
+.btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(120, 80, 0, .22); }
+.btn:active:not(:disabled) { transform: translateY(0); }
+input, select, textarea { border-radius: 12px; border-color: #e3d9c6; transition: border-color .2s, box-shadow .2s; }
+input:focus, select:focus, textarea:focus { outline-color: rgba(212, 144, 0, .25); }
+input.auto, .notice { border-color: #efd9a6; color: #5c3d00; }
+:focus-visible { outline-color: rgba(212, 144, 0, .55); }
+
+/* Kartu, tabel, pop up */
+.card { border-top: 0; border-left: 5px solid #d49000; transition: transform .2s, box-shadow .2s; }
+.card.warn { border-left-color: #c8574f; }
+.card:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(80, 55, 10, .14); }
+.tablewrap { border-radius: 14px; }
+th, #data th:last-child { background: #fbf6ec; }
+tbody tr:hover { background: #fffaf0; }
+.tag.good { background: #e6f4e4; color: #2f6b2a; }
+.toast, dialog[open] { animation: muncul .25s ease both; }
+
+/* Perpindahan halaman */
+main > section:not(.hidden) { animation: muncul .35s ease both; }
+@keyframes muncul { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+@media (max-width: 720px) { .nav:hover { transform: none; } .login-logo { width: 110px; height: 110px; } }
