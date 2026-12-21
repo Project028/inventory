@@ -253,6 +253,8 @@
     .search { max-width: none; }
   }
 </style>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="LGlogo.png">
 </head>
 <body>
 <div id="loading" class="login hidden"><div class="loading-text">Memuat dashboard...</div></div>
@@ -260,6 +262,7 @@
 <div id="login" class="login">
   <form class="panel" onsubmit="signIn(event)">
     <div>
+      <img class="login-logo" src="LGlogo.png" alt="Logo">
       <h1>DATA INVENTORY</h1>
       <div class="muted">Masuk untuk membuka dashboard</div>
     </div>
@@ -273,7 +276,7 @@
 <div id="app" class="app hidden">
   <aside class="side">
     <div class="brand">
-      <span class="logo">+</span>
+      <img class="logo" src="LGlogo.png" alt="Logo">
       <span><b>Data Inventory</b><small>Master aset multi-cabang</small></span>
     </div>
     <button type="button" class="nav active" data-page="dashboard" onclick="page('dashboard')">▦ Dashboard</button>
@@ -524,7 +527,7 @@ let token = '';
 try { token = sessionStorage.getItem('token') || ''; } catch (e) {}
 
 const $ = id => document.getElementById(id);
-const COLORS = ['#0f8f7e', '#2f6690', '#e0932f', '#8a6bbe', '#c8574f', '#5c9e4a', '#7a8b99'];
+const COLORS = ['#d49000', '#2f6690', '#e0932f', '#8a6bbe', '#c8574f', '#5c9e4a', '#7a8b99'];
 
 // Library grafik baru diambil setelah login, supaya halaman masuk tidak menunggu.
 let chartsRequested = false;
