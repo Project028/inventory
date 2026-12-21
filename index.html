@@ -27,7 +27,7 @@
   }
   .hidden { display: none !important; }
 
-  /* Layut */
+  /* Layout */
   .app { display: flex; min-height: 100vh; }
   .side {
     width: 240px;
@@ -263,7 +263,7 @@
   <form class="panel" onsubmit="signIn(event)">
     <div>
       <img class="login-logo" src="LGlogo.png" alt="Logo">
-      <h1>DATA INVENTARIS</h1>
+      <h1>DATA INVENTORY</h1>
       <div class="muted">Masuk untuk membuka dashboard</div>
     </div>
     <label>Username<input id="username" autocomplete="username" required></label>
@@ -282,6 +282,7 @@
     <button type="button" class="nav active" data-page="dashboard" onclick="page('dashboard')">▦ Dashboard</button>
     <button type="button" class="nav" data-page="data" onclick="page('data')">▤ Data Inventaris</button>
     <button type="button" class="nav" data-page="form" onclick="page('form')">＋ Tambah</button>
+    <button type="button" class="nav" data-page="download" onclick="page('download')">⬇ Download & Import</button>
     <button type="button" id="navUsers" class="nav hidden" data-page="users" onclick="page('users')">☺ Kelola User</button>
     <button type="button" id="navMaster" class="nav hidden" data-page="master" onclick="page('master')">⌂ Cabang & Ruangan</button>
     <div class="user" id="who">Memuat akun...</div>
@@ -502,6 +503,38 @@
         </div>
       </div>
     </section>
+    <section id="download" class="hidden">
+      <div class="top">
+        <div>
+          <h1>Download & Import</h1>
+          <div class="muted">Input aset massal lewat Excel dan unduh laporan</div>
+        </div>
+      </div>
+
+      <div class="panel block">
+        <h3>1. Download template</h3>
+        <p class="muted">Pilihan cabang, ruangan, dan kategori di template mengikuti data master terbaru.</p>
+        <button type="button" class="btn" onclick="downloadTemplate(this)">⬇ Download template Excel</button>
+      </div>
+
+      <div class="panel block">
+        <h3>2. Upload template yang sudah diisi</h3>
+        <p class="muted">Maksimal 500 baris. Nomor inventaris dibuat otomatis. Foto ditambahkan lewat menu Edit.</p>
+        <input type="file" id="importFile" accept=".xlsx">
+        <p><button type="button" class="btn" onclick="importExcel(this)">⬆ Import data</button></p>
+        <div id="importInfo" class="notice hidden" role="status"></div>
+      </div>
+
+      <div class="panel">
+        <h3>3. Download laporan</h3>
+        <div class="formgrid">
+          <div class="field"><label>Cabang</label><select id="repBranch"></select></div>
+          <div class="field"><label>Kategori</label><select id="repCategory"></select></div>
+          <div class="field"><label>Kondisi</label><select id="repCondition"><option value="">Semua</option><option>BAIK</option><option>PERLU PERBAIKAN</option><option>RUSAK</option></select></div>
+        </div>
+        <p><button type="button" class="btn" onclick="downloadReport(this)">⬇ Download laporan Excel</button></p>
+      </div>
+    </section>
   </main>
 </div>
 
@@ -619,6 +652,7 @@ async function signOut() {
   hideSecret();
   resetForm();
   $('search').value = '';
+  resetDownload();
   page('dashboard');
   showLogin();
 }
@@ -633,12 +667,13 @@ function sessionExpired(err) {
 
 function page(id) {
   if (id === 'form' && editingId) resetForm(); // menu Tambah = form kosong
-  ['dashboard', 'data', 'form', 'users', 'master'].forEach(x => $(x).classList.toggle('hidden', x !== id));
+  ['dashboard', 'data', 'form', 'users', 'master', 'download'].forEach(x => $(x).classList.toggle('hidden', x !== id));
   document.querySelectorAll('.nav').forEach(x => x.classList.toggle('active', x.dataset.page === id));
   window.scrollTo(0, 0);
   if (id === 'data') render();
   if (id === 'users') loadUsers();
   if (id === 'master') loadMaster();
+  if (id === 'download') openDownload();
   if (id === 'dashboard') drawCharts();
 }
 
@@ -1101,5 +1136,6 @@ async function save(e) {
 
 init();
 </script>
+<script src="download.js"></script>
 </body>
 </html>
