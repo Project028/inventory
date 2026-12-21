@@ -1,4 +1,4 @@
-/* Tampilan tambahan: warna mengikuti logo, sudut lebih lembut, ada animasi halus. */
+/* Tema Biru Bersih: warna utama ada di blok "Tema terang" di bagian bawah. */
 :root {
   --navy: #33250f;
   --teal: #9a6500;
@@ -57,3 +57,25 @@ main > section:not(.hidden) { animation: muncul .35s ease both; }
 @keyframes muncul { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 @media (max-width: 720px) { .nav:hover { transform: none; } .login-logo { width: 110px; height: 110px; } }
+
+/* ---------- Tema terang ---------- */
+:root { --navy: #172033; --teal: #2563eb; --teal-dark: #1d4ed8; --teal-soft: #eaf1ff; --bg: #f6f8fc; --line: #e6eaf2; --ink: #172033; --muted: #64748b;
+  --radius: 16px; --shadow: 0 1px 3px rgba(16, 24, 40, .05), 0 8px 24px rgba(16, 24, 40, .05); }
+.login { background: radial-gradient(circle at 15% 20%, rgba(37,99,235, .20), transparent 45%), radial-gradient(circle at 85% 85%, rgba(37,99,235, .16), transparent 45%), #f6f8fc; }
+.loading-text { color: #172033; }
+.side { background: #fff; color: #172033; border-right: 1px solid #e6eaf2; }
+.logo { border: 1px solid #e6eaf2; }
+.brand small, .user { color: #64748b; }
+.user { background: #f6f8fc; border: 1px solid #e6eaf2; }
+.nav { color: #4b5563; }
+.nav:hover { background: #f6f8fc; color: #172033; }
+.nav.active, .nav.active:hover { background: #eaf1ff; color: #1d4ed8; box-shadow: inset 4px 0 0 #3b82f6; }
+.card, .card.warn { border-left-width: 1px; border-top: 4px solid #3b82f6; }
+.card { border-left-color: #e6eaf2; }
+.card.warn { border-top-color: #ef6b5e; border-left-color: #e6eaf2; }
+.btn:hover:not(:disabled) { box-shadow: 0 8px 18px rgba(37,99,235, .25); }
+input, select, textarea { border-color: #dde1e8; }
+input:focus, select:focus, textarea:focus, :focus-visible { outline-color: rgba(37,99,235, .3); }
+input.auto, .notice { border-color: rgba(37,99,235, .35); color: #1d4ed8; }
+th, #data th:last-child { background: #f6f8fc; }
+tbody tr:hover { background: #eaf1ff; }
