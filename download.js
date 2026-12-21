@@ -73,7 +73,7 @@ async function saveWorkbook(book, name) {
 function styleHeader(sheet) {
   sheet.getRow(1).eachCell(cell => {
     cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
-    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF9A6500' } };
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF2563EB' } };
   });
   sheet.views = [{ state: 'frozen', ySplit: 1 }];
 }
