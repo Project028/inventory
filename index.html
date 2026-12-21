@@ -263,7 +263,7 @@
   <form class="panel" onsubmit="signIn(event)">
     <div>
       <img class="login-logo" src="LGlogo.png" alt="Logo">
-      <h1>DATA INVENTORY</h1>
+      <h1>DATA INVENTARIS</h1>
       <div class="muted">Masuk untuk membuka dashboard</div>
     </div>
     <label>Username<input id="username" autocomplete="username" required></label>
@@ -277,7 +277,7 @@
   <aside class="side">
     <div class="brand">
       <img class="logo" src="LGlogo.png" alt="Logo">
-      <span><b>Data Inventory</b><small>Master aset multi-cabang</small></span>
+      <span><b>Data Inventaris</b><small>Master aset multi-cabang</small></span>
     </div>
     <button type="button" class="nav active" data-page="dashboard" onclick="page('dashboard')">▦ Dashboard</button>
     <button type="button" class="nav" data-page="data" onclick="page('data')">▤ Data Inventaris</button>
@@ -560,7 +560,7 @@ let token = '';
 try { token = sessionStorage.getItem('token') || ''; } catch (e) {}
 
 const $ = id => document.getElementById(id);
-const COLORS = ['#d49000', '#2f6690', '#e0932f', '#8a6bbe', '#c8574f', '#5c9e4a', '#7a8b99'];
+const COLORS = ['#2563eb', '#2f6690', '#e0932f', '#8a6bbe', '#c8574f', '#5c9e4a', '#7a8b99'];
 
 // Library grafik baru diambil setelah login, supaya halaman masuk tidak menunggu.
 let chartsRequested = false;
