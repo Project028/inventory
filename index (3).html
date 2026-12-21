@@ -1,0 +1,1102 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<base target="_top">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  :root {
+    --navy: #0f2a3f;
+    --teal: #0f8f7e;
+    --teal-dark: #0b7365;
+    --teal-soft: #e4f4f1;
+    --bg: #f4f6f8;
+    --surface: #fff;
+    --line: #e5eaef;
+    --ink: #1c2b39;
+    --muted: #6b7c8d;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(15, 42, 63, .06), 0 4px 16px rgba(15, 42, 63, .05);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  .hidden { display: none !important; }
+
+  /* Layout */
+  .app { display: flex; min-height: 100vh; }
+  .side {
+    width: 240px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 24px 14px;
+    background: var(--navy);
+    color: #fff;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+  }
+  main { flex: 1; min-width: 0; max-width: 1440px; margin: 0 auto; padding: 32px; }
+
+  /* Sidebar */
+  .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 24px; }
+  .logo {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--teal);
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .brand b { display: block; font-size: 15px; letter-spacing: .02em; }
+  .brand small { display: block; font-size: 11px; color: #9fb6c7; }
+  .nav {
+    width: 100%;
+    padding: 11px 12px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: #c9d9e4;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .nav:hover { background: rgba(255, 255, 255, .07); color: #fff; }
+  .nav.active { background: var(--teal); color: #fff; font-weight: 600; }
+  .user {
+    margin-top: auto;
+    padding: 12px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, .06);
+    font-size: 12px;
+    color: #c9d9e4;
+    overflow-wrap: anywhere;
+  }
+
+  /* Header & tombol */
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 24px; }
+  h1 { margin: 0; font-size: 24px; letter-spacing: -.01em; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .btn {
+    padding: 10px 18px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: var(--teal);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--teal-dark); }
+  .btn:disabled { opacity: .55; cursor: wait; }
+  .btn.ghost { background: var(--surface); border-color: var(--line); color: var(--ink); }
+  .btn.ghost:hover { background: var(--bg); }
+  :focus-visible { outline: 3px solid rgba(15, 143, 126, .4); outline-offset: 2px; }
+
+  /* Kartu & panel */
+  .card, .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 16px; }
+  .card { padding: 18px 20px; border-top: 3px solid var(--teal); }
+  .card.warn { border-top-color: #e0932f; }
+  .klabel { font-size: 12px; color: var(--muted); }
+  .kvalue { margin-top: 6px; font-size: 26px; font-weight: 700; overflow-wrap: anywhere; }
+  #value { font-size: clamp(16px, 1.6vw, 22px); line-height: 39px; }
+  .panel { padding: 20px; }
+  .panel h3 { margin: 0 0 12px; font-size: 15px; }
+  .charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+  .chart { height: 260px; }
+
+  /* Tabel */
+  .tablewrap { overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; white-space: nowrap; font-size: 13px; }
+  th, td { padding: 12px 14px; border-bottom: 1px solid var(--line); text-align: left; }
+  th {
+    background: #f8fafb;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: #f7fbfa; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .empty { padding: 32px; text-align: center; color: var(--muted); }
+  .tag { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 600; background: #eef1f4; color: #526272; }
+  .tag.good { background: var(--teal-soft); color: #0b6b5e; }
+  .tag.warn { background: #fdf1dc; color: #8a560d; }
+  .tag.bad { background: #fde8e7; color: #a32a22; }
+  .search { max-width: 380px; margin-bottom: 14px; }
+
+  /* Form */
+  .notice {
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    border: 1px solid #c5e6e0;
+    border-radius: 10px;
+    background: var(--teal-soft);
+    color: #0b5c51;
+    font-size: 13px;
+  }
+  fieldset { margin: 0 0 16px; padding: 20px; min-width: 0; }
+  legend { float: left; width: 100%; margin-bottom: 14px; padding: 0; font-size: 15px; font-weight: 700; }
+  .formgrid { clear: both; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 16px; }
+  .field { min-width: 0; }
+  .field label { display: block; margin-bottom: 5px; font-size: 12px; font-weight: 600; color: #475a6b; }
+  .wide { grid-column: 1 / -1; }
+  input.auto { background: var(--teal-soft); border-color: #c5e6e0; font-weight: 700; }
+  input, select, textarea {
+    width: 100%;
+    min-height: 40px;
+    padding: 9px 12px;
+    border: 1px solid #d5dde4;
+    border-radius: 9px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--teal); outline: 3px solid rgba(15, 143, 126, .18); }
+  textarea { resize: vertical; }
+  .preview { display: none; max-width: 120px; max-height: 90px; margin-top: 8px; border-radius: 8px; }
+  .actions {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 14px 0;
+    background: var(--bg);
+  }
+
+  /* Notifikasi */
+  .toast {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 10;
+    max-width: min(360px, calc(100% - 40px));
+    padding: 13px 18px;
+    border-radius: 10px;
+    background: var(--navy);
+    color: #fff;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .2);
+  }
+  .toast.error { background: #a32a22; }
+
+  .login { display: grid; place-items: center; min-height: 100vh; padding: 16px; background: var(--navy); }
+  .login form { display: grid; gap: 14px; width: 100%; max-width: 360px; padding: 28px; }
+  .login h1 { font-size: 20px; }
+  .login label { display: grid; gap: 5px; font-size: 12px; font-weight: 600; color: #475a6b; }
+  .loading-text { color: #fff; }
+  .error-text { min-height: 20px; color: #a32a22; font-size: 13px; }
+  .logout { margin-top: 8px; }
+
+  .block { margin-bottom: 16px; }
+  .block h3 { margin-bottom: 14px; }
+  .block .actions { position: static; background: none; padding-bottom: 0; }
+  .btn.small { padding: 5px 10px; font-size: 12px; margin-right: 6px; }
+  #secretText { font-size: 15px; overflow-wrap: anywhere; }
+  #secret .btn { margin-top: 8px; }
+
+  .link { padding: 0; border: 0; background: none; color: var(--teal-dark); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+  .link:hover { text-decoration: underline; }
+  dialog { width: min(560px, calc(100% - 24px)); max-height: 90vh; padding: 0; border: 0; border-radius: var(--radius); color: var(--ink); box-shadow: 0 20px 60px rgba(0, 0, 0, .3); }
+  dialog::backdrop { background: rgba(15, 42, 63, .6); }
+  .modal-head { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); background: #fff; }
+  .modal-head h2 { margin: 0; font-size: 18px; overflow-wrap: anywhere; }
+  .modal-body { padding: 16px 20px 20px; }
+  .photos { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; min-height: 60px; align-items: center; margin-bottom: 16px; padding: 10px; border-radius: 10px; background: var(--bg); color: var(--muted); font-size: 13px; }
+  .photos img { max-width: 100%; max-height: 280px; border-radius: 8px; }
+  .photos img + img { max-height: 120px; }
+  .info { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; margin: 0; }
+  .info dt { color: var(--muted); font-size: 12px; }
+  .info dd { margin: 2px 0 0; overflow-wrap: anywhere; white-space: pre-line; }
+
+  #data th, #data td { padding-left: 10px; padding-right: 10px; }
+  #data table { white-space: normal; }
+  #data td:first-child, #data td.num, #data td:nth-child(6), #data .tag, #data .btn { white-space: nowrap; }
+  #data th:last-child, #data td:last-child { position: sticky; right: 0; background: #fff; box-shadow: -1px 0 0 var(--line); }
+  #data th:last-child { background: #f8fafb; }
+
+  @media (max-width: 1100px) {
+    .cards, .formgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .charts { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 720px) {
+    .app { display: block; }
+    .side { z-index: 5; width: 100%; height: auto; flex-direction: row; flex-wrap: wrap; padding: 12px; }
+    .brand { width: 100%; padding: 0 4px 8px; }
+    .nav { flex: 1 1 30%; width: auto; margin: 0; padding: 8px 4px; font-size: 12px; text-align: center; }
+    .user { display: none; }
+    main { padding: 16px; }
+    .top { flex-direction: column; align-items: stretch; }
+    .formgrid { grid-template-columns: minmax(0, 1fr); }
+    .cards { gap: 10px; }
+    .card { padding: 14px; }
+    .kvalue { font-size: 20px; }
+    #value { font-size: 16px; line-height: 30px; }
+    .panel, fieldset { padding: 16px; }
+    .search { max-width: none; }
+  }
+</style>
+</head>
+<body>
+<div id="loading" class="login hidden"><div class="loading-text">Memuat dashboard...</div></div>
+
+<div id="login" class="login">
+  <form class="panel" onsubmit="signIn(event)">
+    <div>
+      <h1>DATA INVENTORY</h1>
+      <div class="muted">Masuk untuk membuka dashboard</div>
+    </div>
+    <label>Username<input id="username" autocomplete="username" required></label>
+    <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
+    <div id="loginError" class="error-text" role="alert"></div>
+    <button id="loginBtn" class="btn" type="submit">Masuk</button>
+  </form>
+</div>
+
+<div id="app" class="app hidden">
+  <aside class="side">
+    <div class="brand">
+      <span class="logo">+</span>
+      <span><b>Data Inventory</b><small>Master aset multi-cabang</small></span>
+    </div>
+    <button type="button" class="nav active" data-page="dashboard" onclick="page('dashboard')">▦ Dashboard</button>
+    <button type="button" class="nav" data-page="data" onclick="page('data')">▤ Data Inventaris</button>
+    <button type="button" class="nav" data-page="form" onclick="page('form')">＋ Tambah</button>
+    <button type="button" id="navUsers" class="nav hidden" data-page="users" onclick="page('users')">☺ Kelola User</button>
+    <button type="button" id="navMaster" class="nav hidden" data-page="master" onclick="page('master')">⌂ Cabang & Ruangan</button>
+    <div class="user" id="who">Memuat akun...</div>
+    <button type="button" class="nav logout" onclick="signOut()">⎋ Keluar</button>
+  </aside>
+
+  <main>
+    <section id="dashboard">
+      <div class="top">
+        <div>
+          <h1>Dashboard Inventaris</h1>
+          <div class="muted">Ringkasan aset berdasarkan hak akses akun</div>
+        </div>
+        <button class="btn" onclick="page('form')">＋ Tambah Inventaris</button>
+      </div>
+      <div class="cards">
+        <div class="card"><div class="klabel">Total Inventaris</div><div class="kvalue" id="total">—</div></div>
+        <div class="card"><div class="klabel">Nilai Aset Saat Ini</div><div class="kvalue" id="value">—</div></div>
+        <div class="card"><div class="klabel">Kategori</div><div class="kvalue" id="cats">—</div></div>
+        <div class="card warn"><div class="klabel">Perlu Perhatian</div><div class="kvalue" id="attention">—</div></div>
+      </div>
+      <div class="charts">
+        <div class="panel"><h3>Inventaris per Kategori</h3><div id="catChart" class="chart"></div></div>
+        <div class="panel"><h3>Inventaris per Cabang</h3><div id="branchChart" class="chart"></div></div>
+      </div>
+      <div class="panel">
+        <h3>Inventaris Terbaru</h3>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>Nomor</th><th>Nama</th><th>Kategori</th><th>Cabang</th><th>Kondisi</th><th class="num">Nilai</th></tr></thead>
+            <tbody id="recent"><tr><td colspan="6" class="empty">Memuat data...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="data" class="hidden">
+      <div class="top">
+        <div>
+          <h1>Data Inventaris</h1>
+          <div class="muted">Daftar aset sesuai cakupan akun</div>
+        </div>
+        <button class="btn" onclick="page('form')">＋ Tambah Inventaris</button>
+      </div>
+      <div class="panel">
+        <input id="search" class="search" type="search" placeholder="Cari nomor, nama, kategori, cabang..." oninput="render()">
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>Nomor</th><th>Nama inventaris</th><th>Detail / brand</th><th>Kategori</th><th>Cabang / ruangan</th><th>Tanggal dapatan</th><th class="num">Nilai saat ini</th><th>Kondisi</th><th>Aksi</th></tr></thead>
+            <tbody id="all"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="form" class="hidden">
+      <div class="top">
+        <div>
+          <h1 id="formTitle">Registrasi Inventaris</h1>
+          <div class="muted" id="formSub">Input data aset baru ke master inventaris</div>
+        </div>
+      </div>
+      <div class="notice">Nomor inventaris dibuat otomatis berdasarkan kode cabang, nomor urut, dan tahun. Foto diunggah ke folder Google Drive khusus.</div>
+
+      <form id="frm" onsubmit="save(event)">
+        <fieldset class="panel">
+          <legend>Informasi dasar</legend>
+          <div class="formgrid">
+            <div class="field"><label>Nama inventaris *</label><input name="nama_inventaris" required></div>
+            <div class="field"><label>Nama detail / brand</label><input name="nama_detail"></div>
+            <div class="field"><label>Kategori</label><select name="kategori" id="category"></select></div>
+            <div class="field"><label>Merk / brand</label><input name="merk_brand"></div>
+            <div class="field"><label>Model / tipe</label><input name="model_tipe"></div>
+            <div class="field"><label>Nomor seri pabrik</label><input name="nomor_seri_pabrik"></div>
+          </div>
+        </fieldset>
+
+        <fieldset class="panel">
+          <legend>Lokasi & status</legend>
+          <div class="formgrid">
+            <div class="field"><label>Cabang *</label><select name="kode_cabang" id="branch" required></select></div>
+            <div class="field"><label>Ruangan</label><select name="kode_ruangan" id="room"></select></div>
+            <div class="field"><label>Status</label><select name="status"><option>AKTIF</option><option>NONAKTIF</option></select></div>
+            <div class="field"><label>Kondisi</label><select name="kondisi"><option>BAIK</option><option>PERLU PERBAIKAN</option><option>RUSAK</option></select></div>
+          </div>
+        </fieldset>
+
+        <fieldset class="panel">
+          <legend>Perolehan & penyusutan</legend>
+          <div class="formgrid">
+            <div class="field"><label>Tanggal dapatan</label><input type="date" name="tanggal_dapatan"></div>
+            <div class="field"><label>Sumber / supplier</label><input name="sumber_supplier"></div>
+            <div class="field"><label>Nomor invoice</label><input name="nomor_invoice"></div>
+            <div class="field"><label>Harga dapatan (Rp)</label><input type="number" min="0" name="harga_dapatan"></div>
+            <div class="field"><label>Penyusutan per tahun (%)</label><input type="number" min="0" max="100" step="0.01" name="persen_penyusutan" placeholder="Contoh: 20"></div>
+            <div class="field"><label>Akumulasi penyusutan (otomatis)</label><input id="calcDepreciation" class="auto" readonly tabindex="-1"></div>
+            <div class="field"><label>Nilai saat ini (otomatis)</label><input id="calcValue" class="auto" readonly tabindex="-1"></div>
+          </div>
+        </fieldset>
+
+        <fieldset class="panel">
+          <legend>Dimensi & kelistrikan</legend>
+          <div class="formgrid">
+            <div class="field"><label>Panjang (cm)</label><input type="number" step=".1" name="panjang_cm"></div>
+            <div class="field"><label>Lebar (cm)</label><input type="number" step=".1" name="lebar_cm"></div>
+            <div class="field"><label>Tinggi (cm)</label><input type="number" step=".1" name="tinggi_cm"></div>
+            <div class="field"><label>Jarak belakang (cm)</label><input type="number" step=".1" name="jarak_belakang_cm"></div>
+            <div class="field"><label>Jarak samping (cm)</label><input type="number" step=".1" name="jarak_samping_cm"></div>
+            <div class="field"><label>Power supply</label><input name="power_supply" placeholder="Listrik / baterai"></div>
+            <div class="field"><label>Voltase</label><input name="voltase"></div>
+            <div class="field"><label>Jenis baterai</label><input name="jenis_baterai"></div>
+            <div class="field"><label>Tipe colokan</label><input name="tipe_colokan" placeholder="Contoh: Tipe C / F"></div>
+          </div>
+        </fieldset>
+
+        <fieldset class="panel">
+          <legend>Foto & catatan</legend>
+          <div class="formgrid">
+            <div class="field wide"><label>Foto inventaris (maks 5 MB/foto)</label><input type="file" id="photos" accept="image/png,image/jpeg,image/webp" multiple><img id="preview" class="preview" alt="Pratinjau foto"></div>
+            <div class="field wide"><label>Detail dimensi / lokasi / catatan</label><textarea name="detail_dimensi" rows="2"></textarea></div>
+            <div class="field wide"><label>Catatan</label><textarea name="catatan" rows="2"></textarea></div>
+          </div>
+        </fieldset>
+
+        <div class="actions">
+          <button type="button" class="btn ghost" onclick="cancelForm()">Batal</button>
+          <button id="saveBtn" class="btn" type="submit">Simpan Inventaris</button>
+        </div>
+      </form>
+    </section>
+    <section id="users" class="hidden">
+      <div class="top">
+        <div>
+          <h1>Kelola User</h1>
+          <div class="muted">Tambah user, atur hak akses, dan reset password</div>
+        </div>
+      </div>
+      <div id="secret" class="notice hidden">
+        <div id="secretText"></div>
+        <div class="muted">Catat sekarang, password tidak bisa dilihat lagi.</div>
+        <button type="button" class="btn ghost" onclick="hideSecret()">Sudah dicatat</button>
+      </div>
+      <form id="userForm" class="panel block" onsubmit="submitUser(event)">
+        <h3 id="userTitle">Tambah user</h3>
+        <div class="formgrid">
+          <div class="field"><label>Username *</label><input name="username" id="uName" required autocomplete="off"></div>
+          <div class="field"><label>Nama pengguna *</label><input name="nama_pengguna" required></div>
+          <div class="field"><label>Hak akses</label><select name="role" id="uRole">
+            <option value="ADMIN_CABANG">Admin cabang</option>
+            <option value="MANAJER">Manajer</option>
+            <option value="HOLDING">Holding (semua cabang)</option>
+            <option value="SUPER_USER">Super user</option>
+          </select></div>
+          <div class="field"><label>Cabang</label><select name="kode_cabang" id="uBranch"></select></div>
+          <div class="field"><label>Status</label><select name="status"><option>AKTIF</option><option>NONAKTIF</option></select></div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn ghost" onclick="resetUserForm()">Batal</button>
+          <button id="userBtn" class="btn" type="submit">Simpan User</button>
+        </div>
+      </form>
+      <div class="panel">
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>Username</th><th>Nama</th><th>Hak akses</th><th>Cabang</th><th>Status</th><th>Aksi</th></tr></thead>
+            <tbody id="userRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <section id="master" class="hidden">
+      <div class="top">
+        <div>
+          <h1>Cabang & Ruangan</h1>
+          <div class="muted">Data master untuk pilihan di form inventaris dan user</div>
+        </div>
+      </div>
+
+      <form id="branchForm" class="panel block" onsubmit="submitMaster(event, 'saveBranch')">
+        <h3 class="form-title">Tambah cabang</h3>
+        <div class="formgrid">
+          <div class="field"><label>Kode cabang *</label><input name="kode_cabang" class="code" required maxlength="8" placeholder="Contoh: JKT"></div>
+          <div class="field"><label>Nama cabang *</label><input name="nama_cabang" required></div>
+          <div class="field"><label>Status</label><select name="status"><option>AKTIF</option><option>NONAKTIF</option></select></div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn ghost" onclick="resetMaster(this.form)">Batal</button>
+          <button class="btn" type="submit">Simpan Cabang</button>
+        </div>
+      </form>
+      <div class="panel block">
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>Kode</th><th>Nama cabang</th><th>Status</th><th>Aksi</th></tr></thead>
+            <tbody id="branchRows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <form id="roomForm" class="panel block" onsubmit="submitMaster(event, 'saveRoom')">
+        <h3 class="form-title">Tambah ruangan</h3>
+        <div class="formgrid">
+          <div class="field"><label>Cabang *</label><select name="kode_cabang" id="roomBranch" required></select></div>
+          <div class="field"><label>Kode ruangan *</label><input name="kode_ruangan" class="code" required maxlength="20" placeholder="Contoh: JKT-R01"></div>
+          <div class="field"><label>Nama ruangan *</label><input name="nama_ruangan" required></div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn ghost" onclick="resetMaster(this.form)">Batal</button>
+          <button class="btn" type="submit">Simpan Ruangan</button>
+        </div>
+      </form>
+      <div class="panel">
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>Kode</th><th>Nama ruangan</th><th>Cabang</th><th>Aksi</th></tr></thead>
+            <tbody id="roomRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="detail" aria-labelledby="detailName">
+  <div class="modal-head">
+    <div><h2 id="detailName"></h2><div class="muted" id="detailNumber"></div></div>
+    <button type="button" class="btn ghost small" onclick="$('detail').close()">✕ Tutup</button>
+  </div>
+  <div class="modal-body">
+    <div class="photos" id="detailPhotos"></div>
+    <dl class="info" id="detailInfo"></dl>
+  </div>
+</dialog>
+
+<div id="toast" class="toast hidden" role="status"></div>
+
+<script src="api.js"></script>
+<script>
+let state = { items: [], user: null, branches: [], rooms: [], categories: [] };
+let chartsReady = false;
+let toastTimer;
+let token = '';
+try { token = sessionStorage.getItem('token') || ''; } catch (e) {}
+
+const $ = id => document.getElementById(id);
+const COLORS = ['#0f8f7e', '#2f6690', '#e0932f', '#8a6bbe', '#c8574f', '#5c9e4a', '#7a8b99'];
+
+// Library grafik baru diambil setelah login, supaya halaman masuk tidak menunggu.
+let chartsRequested = false;
+
+function loadCharts() {
+  if (chartsRequested) return;
+  chartsRequested = true;
+  const script = document.createElement('script');
+  script.src = 'https://www.gstatic.com/charts/loader.js';
+  script.onload = () => {
+    google.charts.load('current', { packages: ['corechart'] });
+    google.charts.setOnLoadCallback(() => { chartsReady = true; drawCharts(); });
+  };
+  document.head.appendChild(script);
+}
+
+/* ---------- Util ---------- */
+
+function money(v) {
+  return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 })
+    .format(Number(v || 0));
+}
+
+function esc(v) {
+  return String(v ?? '').replace(/[&<>"']/g, c =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function toast(message, isError) {
+  const el = $('toast');
+  el.textContent = message;
+  el.className = 'toast' + (isError ? ' error' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add('hidden'), 5000);
+}
+
+function call(name, ...args) {
+  return new Promise((resolve, reject) => {
+    google.script.run
+      .withSuccessHandler(resolve)
+      .withFailureHandler(err => reject(Error(err.message)))[name](...args);
+  });
+}
+
+/* ---------- Login ---------- */
+
+function setToken(value) {
+  token = value;
+  try { sessionStorage.setItem('token', value); } catch (e) {}
+}
+
+function showLogin(message) {
+  setToken('');
+  $('app').classList.add('hidden');
+  $('loading').classList.add('hidden');
+  $('login').classList.remove('hidden');
+  $('loginError').textContent = message || '';
+}
+
+async function signIn(e) {
+  e.preventDefault();
+  const btn = $('loginBtn');
+  btn.disabled = true;
+  btn.textContent = 'Memeriksa...';
+  $('loginError').textContent = '';
+  try {
+    const result = await call('login', $('username').value, $('password').value);
+    setToken(result.token);
+    $('password').value = '';
+    await init(result.data);
+  } catch (err) {
+    $('loginError').textContent = err.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Masuk';
+  }
+}
+
+async function signOut() {
+  try { await call('logout', token); } catch (e) {}
+  setToken('');
+  // Bersihkan semua data di layar sebelum user lain masuk.
+  state = { items: [], user: null, branches: [], rooms: [], categories: [] };
+  ['recent', 'all', 'catChart', 'branchChart', 'userRows', 'branchRows', 'roomRows'].forEach(id => ($(id).innerHTML = ''));
+  $('detail').close();
+  resetUserForm();
+  resetMaster($('branchForm'));
+  resetMaster($('roomForm'));
+  hideSecret();
+  resetForm();
+  $('search').value = '';
+  page('dashboard');
+  showLogin();
+}
+
+function sessionExpired(err) {
+  if (!String(err.message).includes('SESI_HABIS')) return false;
+  showLogin('Sesi habis, silakan masuk lagi.');
+  return true;
+}
+
+/* ---------- Tampilan ---------- */
+
+function page(id) {
+  if (id === 'form' && editingId) resetForm(); // menu Tambah = form kosong
+  ['dashboard', 'data', 'form', 'users', 'master'].forEach(x => $(x).classList.toggle('hidden', x !== id));
+  document.querySelectorAll('.nav').forEach(x => x.classList.toggle('active', x.dataset.page === id));
+  window.scrollTo(0, 0);
+  if (id === 'data') render();
+  if (id === 'users') loadUsers();
+  if (id === 'master') loadMaster();
+  if (id === 'dashboard') drawCharts();
+}
+
+function options(id, list, value, label) {
+  $(id).innerHTML = '<option value="">Pilih...</option>' +
+    list.map(x => `<option value="${esc(x[value])}">${esc(x[label])}</option>`).join('');
+}
+
+function badge(condition) {
+  const tone = { 'BAIK': 'good', 'PERLU PERBAIKAN': 'warn', 'RUSAK': 'bad' }[String(condition).toUpperCase()] || '';
+  return `<span class="tag ${tone}">${esc(condition || '-')}</span>`;
+}
+
+function emptyRow(columns, text) {
+  return `<tr><td colspan="${columns}" class="empty">${text}</td></tr>`;
+}
+
+function detailLink(x, text) {
+  return `<button type="button" class="link" data-id="${esc(x.id_inventaris)}">${esc(text || '-')}</button>`;
+}
+
+function row(x) {
+  return `<tr>
+    <td>${detailLink(x, x.nomor_inventaris)}</td>
+    <td>${detailLink(x, x.nama_inventaris)}</td>
+    <td>${esc(x.kategori)}</td>
+    <td>${esc(x.nama_cabang)}</td>
+    <td>${badge(x.kondisi)}</td>
+    <td class="num">${money(x.nilai_saat_ini)}</td>
+  </tr>`;
+}
+
+function render() {
+  const q = ($('search').value || '').toLowerCase();
+  const found = state.items.filter(x => Object.values(x).join(' ').toLowerCase().includes(q));
+
+  $('all').innerHTML = found.map(x => `<tr>
+    <td>${detailLink(x, x.nomor_inventaris)}</td>
+    <td>${detailLink(x, x.nama_inventaris)}</td>
+    <td>${esc(x.nama_detail)}</td>
+    <td>${esc(x.kategori)}</td>
+    <td>${esc(x.nama_cabang)} / ${esc(x.nama_ruangan || '-')}</td>
+    <td>${esc(x.tanggal_dapatan)}</td>
+    <td class="num">${money(x.nilai_saat_ini)}</td>
+    <td>${badge(x.kondisi)}</td>
+    <td><button type="button" class="btn ghost small" onclick="editItem(this.dataset.item)" data-item="${esc(x.id_inventaris)}">✎ Edit</button></td>
+  </tr>`).join('') || emptyRow(9, 'Tidak ada data.');
+}
+
+function draw(id, data, label) {
+  const entries = Object.entries(data || {});
+  if (!entries.length) {
+    $(id).innerHTML = '<div class="empty">Belum ada data.</div>';
+    return;
+  }
+  const table = google.visualization.arrayToDataTable([[label, 'Jumlah'], ...entries]);
+  new google.visualization.PieChart($(id)).draw(table, {
+    pieHole: .55,
+    colors: COLORS,
+    backgroundColor: 'transparent',
+    legend: { position: window.innerWidth < 720 ? 'bottom' : 'right' },
+    chartArea: { width: '92%', height: '80%' }
+  });
+}
+
+function drawCharts() {
+  // Grafik hanya digambar saat terlihat, supaya ukurannya benar.
+  if (!chartsReady || !state.user || $('dashboard').classList.contains('hidden')) return;
+  draw('catChart', state.categoryCounts, 'Kategori');
+  draw('branchChart', state.branchCounts, 'Cabang');
+}
+
+window.addEventListener('resize', drawCharts);
+
+/* ---------- Data ---------- */
+
+async function init(d) {
+  if (!token) return showLogin();
+  if (!d) {
+    if (!state.user) {
+      $('login').classList.add('hidden');
+      $('loading').classList.remove('hidden');
+    }
+    try {
+      d = await call('getBootstrap', token);
+    } catch (err) {
+      if (!sessionExpired(err)) showLogin(err.message);
+      return;
+    }
+  }
+  $('loading').classList.add('hidden');
+  $('login').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  loadCharts();
+  state = d;
+
+  const isHolding = ['SUPER_USER', 'HOLDING'].includes(d.user.role);
+  $('navUsers').classList.toggle('hidden', d.user.role !== 'SUPER_USER');
+  $('navMaster').classList.toggle('hidden', d.user.role !== 'SUPER_USER');
+  options('uBranch', d.branches, 'kode_cabang', 'nama_cabang');
+  const mine = x => isHolding || String(x.kode_cabang) === d.user.kode_cabang;
+
+  $('who').innerHTML = `<b>${esc(d.user.nama)}</b><br>${esc(d.user.role)}<br>` +
+    (d.user.kode_cabang ? 'Cabang: ' + esc(d.user.kode_cabang) : 'Seluruh cabang');
+  $('total').textContent = d.summary.total;
+  $('value').textContent = d.summary.totalValue === null ? 'Terbatas' : money(d.summary.totalValue);
+  $('cats').textContent = d.summary.categories;
+  $('attention').textContent = d.summary.attention;
+  $('recent').innerHTML = d.items.slice(0, 8).map(row).join('') || emptyRow(6, 'Belum ada inventaris.');
+
+  options('category', d.categories, 'nama_kategori', 'nama_kategori');
+  options('branch', d.branches.filter(mine), 'kode_cabang', 'nama_cabang');
+  options('room', d.rooms.filter(mine), 'kode_ruangan', 'nama_ruangan');
+  render();
+  drawCharts();
+}
+
+/* ---------- Cabang & ruangan ---------- */
+
+let master = { branches: [], rooms: [] };
+
+async function loadMaster() {
+  try {
+    master = await call('listMaster', token);
+  } catch (err) {
+    if (!sessionExpired(err)) toast(err.message, true);
+    return;
+  }
+  const editButton = (formId, list, i) =>
+    `<button type="button" class="btn ghost small" onclick="editMaster('${formId}', '${list}', ${i})">✎ Edit</button>`;
+  const branchName = code =>
+    (master.branches.find(b => String(b.kode_cabang) === String(code)) || {}).nama_cabang || code;
+
+  $('branchRows').innerHTML = master.branches.map((b, i) => `<tr>
+    <td>${esc(b.kode_cabang)}</td><td>${esc(b.nama_cabang)}</td><td>${esc(b.status || 'AKTIF')}</td>
+    <td>${editButton('branchForm', 'branches', i)}</td>
+  </tr>`).join('') || emptyRow(4, 'Belum ada cabang.');
+
+  $('roomRows').innerHTML = master.rooms.map((r, i) => `<tr>
+    <td>${esc(r.kode_ruangan)}</td><td>${esc(r.nama_ruangan)}</td><td>${esc(branchName(r.kode_cabang))}</td>
+    <td>${editButton('roomForm', 'rooms', i)}</td>
+  </tr>`).join('') || emptyRow(4, 'Belum ada ruangan.');
+
+  const selected = $('roomBranch').value;
+  options('roomBranch', master.branches, 'kode_cabang', 'nama_cabang');
+  $('roomBranch').value = selected;
+}
+
+function setFormMode(form, editing) {
+  form.dataset.editing = editing ? '1' : '';
+  form.querySelector('.code').readOnly = editing; // kode tidak boleh diubah
+  form.querySelector('.form-title').textContent =
+    (editing ? 'Ubah ' : 'Tambah ') + (form.id === 'branchForm' ? 'cabang' : 'ruangan');
+}
+
+function resetMaster(form) {
+  form.reset();
+  setFormMode(form, false);
+}
+
+function editMaster(formId, list, i) {
+  const form = $(formId);
+  resetMaster(form);
+  Object.keys(master[list][i]).forEach(key => {
+    if (form.elements[key]) setField(form.elements[key], master[list][i][key] || (key === 'status' ? 'AKTIF' : ''));
+  });
+  setFormMode(form, true);
+  form.scrollIntoView();
+}
+
+async function submitMaster(e, action) {
+  e.preventDefault();
+  const form = e.target;
+  const btn = form.querySelector('[type=submit]');
+  btn.disabled = true;
+  try {
+    const data = Object.fromEntries(new FormData(form).entries());
+    await call(action, token, data, !form.dataset.editing);
+    resetMaster(form);
+    toast('Data tersimpan.');
+    await Promise.all([loadMaster(), init()]); // perbarui tabel & pilihan dropdown
+  } catch (err) {
+    if (!sessionExpired(err)) toast(err.message, true);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+/* ---------- Ringkasan barang ---------- */
+
+let detailId = '';
+
+document.addEventListener('click', e => {
+  const link = e.target.closest('.link[data-id]');
+  if (link) openDetail(link.dataset.id);
+});
+
+// Klik area gelap di luar pop up untuk menutup.
+$('detail').addEventListener('click', e => { if (e.target === $('detail')) $('detail').close(); });
+
+async function openDetail(id) {
+  const x = state.items.find(item => String(item.id_inventaris) === id);
+  if (!x) return;
+  detailId = id;
+
+  $('detailName').textContent = x.nama_inventaris || '-';
+  $('detailNumber').textContent = x.nomor_inventaris || '';
+  const info = [
+    ['Cabang', x.nama_cabang],
+    ['Ruangan', x.nama_ruangan],
+    ['Kategori', x.kategori],
+    ['Kondisi', x.kondisi],
+    ['Detail / brand', [x.nama_detail, x.merk_brand, x.model_tipe].filter(Boolean).join(' · ')],
+    ['Nomor seri', x.nomor_seri_pabrik],
+    ['Tanggal dapatan', x.tanggal_dapatan],
+    ['Harga dapatan', money(x.harga_dapatan)],
+    ['Penyusutan per tahun', String(x.persen_penyusutan ?? '') === '' ? '-' : x.persen_penyusutan + '%'],
+    ['Akumulasi penyusutan', money(x.akumulasi_penyusutan)],
+    ['Nilai saat ini', money(x.nilai_saat_ini)],
+    ['Detail dimensi / lokasi', x.detail_dimensi, true],
+    ['Catatan', x.catatan, true]
+  ];
+  $('detailInfo').innerHTML = info.map(([label, value, wide]) =>
+    `<div class="${wide ? 'wide' : ''}"><dt>${label}</dt><dd>${esc(value || '-')}</dd></div>`).join('');
+
+  const box = $('detailPhotos');
+  box.textContent = x.foto_url ? 'Memuat foto...' : 'Belum ada foto.';
+  if (!$('detail').open) $('detail').showModal();
+  if (!x.foto_url) return;
+
+  try {
+    const photos = await call('getPhotos', token, id);
+    if (detailId !== id) return; // user sudah membuka barang lain
+    box.innerHTML = photos.map(src => `<img src="${esc(src)}" alt="Foto barang">`).join('')
+      || 'Foto tidak bisa dimuat.';
+  } catch (err) {
+    if (sessionExpired(err)) $('detail').close();
+    else if (detailId === id) box.textContent = 'Foto tidak bisa dimuat.';
+  }
+}
+
+/* ---------- Kelola user ---------- */
+
+let users = [];
+
+async function loadUsers() {
+  try {
+    users = await call('listUsers', token);
+  } catch (err) {
+    if (!sessionExpired(err)) toast(err.message, true);
+    return;
+  }
+  $('userRows').innerHTML = users.map((u, i) => `<tr>
+    <td>${esc(u.username)}</td>
+    <td>${esc(u.nama_pengguna)}</td>
+    <td>${esc(u.role)}</td>
+    <td>${esc(u.kode_cabang || 'Semua')}</td>
+    <td>${esc(u.status)}</td>
+    <td>
+      <button type="button" class="btn ghost small" onclick="editUser(${i})">Ubah</button>
+      <button type="button" class="btn ghost small" onclick="resetPassword(${i})">Reset password</button>
+    </td>
+  </tr>`).join('') || emptyRow(6, 'Belum ada user.');
+}
+
+function editUser(i) {
+  const form = $('userForm');
+  Object.keys(users[i]).forEach(key => {
+    if (form.elements[key]) form.elements[key].value = users[i][key];
+  });
+  $('uName').readOnly = true;
+  $('userTitle').textContent = 'Ubah user';
+  form.scrollIntoView();
+}
+
+function resetUserForm() {
+  $('userForm').reset();
+  $('uName').readOnly = false;
+  $('userTitle').textContent = 'Tambah user';
+}
+
+function showSecret(result) {
+  $('secretText').innerHTML = `Username: <b>${esc(result.username)}</b> &nbsp; Password: <b>${esc(result.password)}</b>`;
+  $('secret').classList.remove('hidden');
+  window.scrollTo(0, 0);
+}
+
+function hideSecret() {
+  $('secretText').textContent = '';
+  $('secret').classList.add('hidden');
+}
+
+async function submitUser(e) {
+  e.preventDefault();
+  const btn = $('userBtn');
+  btn.disabled = true;
+  try {
+    const form = Object.fromEntries(new FormData($('userForm')).entries());
+    const result = await call('saveUser', token, form, !$('uName').readOnly);
+    resetUserForm();
+    if (result.password) showSecret(result);
+    toast('User tersimpan.');
+    await loadUsers();
+  } catch (err) {
+    if (!sessionExpired(err)) toast(err.message, true);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function resetPassword(i) {
+  if (!confirm('Reset password ' + users[i].username + '?')) return;
+  try {
+    showSecret(await call('resetUserPassword', token, users[i].username));
+  } catch (err) {
+    if (!sessionExpired(err)) toast(err.message, true);
+  }
+}
+
+/* ---------- Form ---------- */
+
+let editingId = '';
+
+/** Rumusnya sama dengan calculateValue_ di Code.gs. */
+function currentValue(x) {
+  const cost = Number(x.harga_dapatan || 0);
+  if (!cost || !x.tanggal_dapatan) return cost;
+  const start = new Date(x.tanggal_dapatan + 'T00:00:00');
+  if (isNaN(start.getTime())) return cost;
+  const years = Math.max(0, (Date.now() - start.getTime()) / (365.25 * 86400000));
+
+  if (String(x.persen_penyusutan ?? '') !== '') {
+    return Math.round(Math.max(0, cost - cost * (Number(x.persen_penyusutan) / 100) * years));
+  }
+  const residual = Number(x.nilai_residu || 0);
+  const life = Number(x.umur_penyusutan_tahun || 0);
+  if (!life) return cost;
+  const perYear = Math.max(0, (cost - residual) / life);
+  return Math.round(Math.max(residual, cost - perYear * Math.min(years, life)));
+}
+
+function updateCalc() {
+  const old = state.items.find(item => String(item.id_inventaris) === editingId) || {};
+  const x = Object.assign({}, old, Object.fromEntries(new FormData($('frm')).entries()));
+  const value = currentValue(x);
+  $('calcValue').value = money(value);
+  $('calcDepreciation').value = money(Number(x.harga_dapatan || 0) - value);
+}
+
+$('frm').addEventListener('input', updateCalc);
+
+function resetForm() {
+  editingId = '';
+  $('frm').reset();
+  $('preview').style.display = 'none';
+  $('formTitle').textContent = 'Registrasi Inventaris';
+  $('formSub').textContent = 'Input data aset baru ke master inventaris';
+  $('saveBtn').textContent = 'Simpan Inventaris';
+  if (state.user) {
+    const all = ['SUPER_USER', 'HOLDING'].includes(state.user.role);
+    const mine = x => all || String(x.kode_cabang) === state.user.kode_cabang;
+    options('room', state.rooms.filter(mine), 'kode_ruangan', 'nama_ruangan');
+  }
+  updateCalc();
+}
+
+function setField(field, value) {
+  value = String(value ?? '');
+  // Pertahankan nilai lama walaupun sudah tidak ada di pilihan.
+  if (field.tagName === 'SELECT' && value && !Array.from(field.options).some(o => o.value === value)) {
+    field.add(new Option(value, value));
+  }
+  field.value = value;
+}
+
+function editItem(id) {
+  const x = state.items.find(item => String(item.id_inventaris) === id);
+  if (!x) return;
+  page('form');
+  resetForm();
+  editingId = id;
+
+  const fields = $('frm').elements;
+  setField(fields.kode_cabang, x.kode_cabang);
+  options('room', state.rooms.filter(r => String(r.kode_cabang) === String(x.kode_cabang)), 'kode_ruangan', 'nama_ruangan');
+  Array.from(fields).forEach(field => {
+    if (field.name && x[field.name] !== undefined) setField(field, x[field.name]);
+  });
+
+  updateCalc();
+  $('formTitle').textContent = 'Edit Inventaris';
+  $('formSub').textContent = x.nomor_inventaris + ' · foto lama tetap dipakai kalau tidak pilih foto baru';
+  $('saveBtn').textContent = 'Simpan Perubahan';
+}
+
+function cancelForm() {
+  const target = editingId ? 'data' : 'dashboard';
+  resetForm();
+  page(target);
+}
+
+$('branch').addEventListener('change', () => {
+  const code = $('branch').value;
+  options('room', state.rooms.filter(r => String(r.kode_cabang) === code), 'kode_ruangan', 'nama_ruangan');
+});
+
+$('photos').addEventListener('change', () => {
+  const file = $('photos').files[0];
+  if (file) $('preview').src = URL.createObjectURL(file);
+  $('preview').style.display = file ? 'block' : 'none';
+});
+
+function fileData(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function save(e) {
+  e.preventDefault();
+  const btn = $('saveBtn');
+  btn.disabled = true;
+  btn.textContent = 'Mengunggah dan menyimpan...';
+
+  try {
+    const form = Object.fromEntries(new FormData($('frm')).entries());
+    const files = Array.from($('photos').files);
+
+    const tooBig = files.find(f => f.size > 5 * 1024 * 1024);
+    if (tooBig) throw Error('Foto ' + tooBig.name + ' melebihi 5 MB.');
+
+    const urls = [];
+    for (const file of files) {
+      const uploaded = await call('uploadPhoto', token, await fileData(file), file.name);
+      urls.push(uploaded.url);
+    }
+    // Tanpa foto baru, kolom foto tidak dikirim supaya foto lama tidak terhapus.
+    if (urls.length) {
+      form.foto_url = urls[0];
+      form.foto_lainnya_url = urls.slice(1).join(',');
+    }
+    const editing = editingId;
+    if (editing) form.id_inventaris = editing;
+
+    const result = await call('saveInventory', token, form);
+    toast('Inventaris tersimpan: ' + result.nomor_inventaris);
+    resetForm();
+    page(editing ? 'data' : 'dashboard');
+    await init();
+  } catch (err) {
+    if (!sessionExpired(err)) toast(err.message, true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = editingId ? 'Simpan Perubahan' : 'Simpan Inventaris';
+  }
+}
+
+init();
+</script>
+</body>
+</html>
