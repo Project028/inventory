@@ -141,6 +141,8 @@
   .tag.warn { background: #fdf1dc; color: #8a560d; }
   .tag.bad { background: #fde8e7; color: #a32a22; }
   .search { max-width: 380px; margin-bottom: 14px; }
+  .filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 12px; align-items: end; margin-bottom: 10px; }
+  .filters + .muted { margin-bottom: 10px; }
 
   /* Form */
   .notice {
@@ -251,6 +253,7 @@
     #value { font-size: 16px; line-height: 30px; }
     .panel, fieldset { padding: 16px; }
     .search { max-width: none; }
+    .filters { grid-template-columns: minmax(0, 1fr); }
   }
 </style>
 <link rel="stylesheet" href="style.css">
@@ -329,6 +332,13 @@
       </div>
       <div class="panel">
         <input id="search" class="search" type="search" placeholder="Cari nomor, nama, kategori, cabang..." oninput="render()">
+        <div class="filters">
+          <div class="field"><label for="fBranch">Cabang</label><select id="fBranch" onchange="pickBranch(this.value)"></select></div>
+          <div class="field"><label for="fCode">Kode cabang</label><select id="fCode" onchange="pickBranch(this.value)"></select></div>
+          <div class="field"><label for="fCategory">Kategori</label><select id="fCategory" onchange="render()"></select></div>
+          <button type="button" class="btn ghost" onclick="resetFilters()">Reset filter</button>
+        </div>
+        <div class="muted" id="resultCount" role="status"></div>
         <div class="tablewrap">
           <table>
             <thead><tr><th>Nomor</th><th>Nama inventaris</th><th>Detail / brand</th><th>Kategori</th><th>Cabang / ruangan</th><th>Tanggal dapatan</th><th class="num">Nilai saat ini</th><th>Kondisi</th><th>Aksi</th></tr></thead>
@@ -652,6 +662,7 @@ async function signOut() {
   hideSecret();
   resetForm();
   $('search').value = '';
+  ['fBranch', 'fCode', 'fCategory', 'resultCount'].forEach(id => ($(id).innerHTML = ''));
   resetDownload();
   page('dashboard');
   showLogin();
@@ -706,9 +717,62 @@ function row(x) {
   </tr>`;
 }
 
+/* ---------- Filter data inventaris ---------- */
+
+const NO_CATEGORY = '__KOSONG__';
+
+// Isi ulang dropdown tanpa menghilangkan pilihan yang sedang aktif.
+function fillFilter(id, entries) {
+  const select = $(id);
+  const selected = select.value;
+  select.innerHTML = '<option value="">Semua</option>' +
+    entries.map(([value, label]) => `<option value="${esc(value)}">${esc(label)}</option>`).join('');
+  select.value = entries.some(([value]) => value === selected) ? selected : '';
+}
+
+function fillFilters() {
+  const all = ['SUPER_USER', 'HOLDING'].includes(state.user.role);
+  const branches = new Map();
+  state.branches
+    .filter(b => all || String(b.kode_cabang) === state.user.kode_cabang)
+    .concat(state.items)
+    .forEach(x => {
+      const code = String(x.kode_cabang || '');
+      if (code && !branches.has(code)) branches.set(code, x.nama_cabang || code);
+    });
+  const categories = [...new Set(state.categories.concat(state.items)
+    .map(x => String(x.nama_kategori || x.kategori || '')).filter(Boolean))].sort();
+
+  fillFilter('fBranch', [...branches].sort((a, b) => String(a[1]).localeCompare(String(b[1]))));
+  fillFilter('fCode', [...branches.keys()].sort().map(code => [code, code]));
+  const choices = categories.map(c => [c, c]);
+  if (state.items.some(x => !x.kategori)) choices.push([NO_CATEGORY, '(Tanpa kategori)']);
+  fillFilter('fCategory', choices);
+}
+
+// Cabang dan kode cabang merujuk ke data yang sama, jadi pilihannya disamakan.
+function pickBranch(code) {
+  $('fBranch').value = code;
+  $('fCode').value = code;
+  render();
+}
+
+function resetFilters() {
+  $('search').value = '';
+  $('fCategory').value = '';
+  pickBranch('');
+}
+
 function render() {
   const q = ($('search').value || '').toLowerCase();
-  const found = state.items.filter(x => Object.values(x).join(' ').toLowerCase().includes(q));
+  const code = $('fCode').value;
+  const category = $('fCategory').value;
+  const found = state.items.filter(x =>
+    (!code || String(x.kode_cabang) === code) &&
+    (!category || (category === NO_CATEGORY ? !x.kategori : String(x.kategori) === category)) &&
+    Object.values(x).join(' ').toLowerCase().includes(q));
+
+  $('resultCount').textContent = `Menampilkan ${found.length} dari ${state.items.length} inventaris`;
 
   $('all').innerHTML = found.map(x => `<tr>
     <td>${detailLink(x, x.nomor_inventaris)}</td>
@@ -787,6 +851,7 @@ async function init(d) {
   options('category', d.categories, 'nama_kategori', 'nama_kategori');
   options('branch', d.branches.filter(mine), 'kode_cabang', 'nama_cabang');
   options('room', d.rooms.filter(mine), 'kode_ruangan', 'nama_ruangan');
+  fillFilters();
   render();
   drawCharts();
 }
