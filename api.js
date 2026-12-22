@@ -4,7 +4,7 @@
  */
 (function () {
   // Ganti dengan URL Web App Apps Script kamu (yang berakhiran /exec).
-  const API_URL = 'https://script.google.com/macros/s/AKfycbwvrzP5UXcmA9hlu9R9MoNe47hIaVTfuePrDJOyspLcjfodcZySv5QRaz1gIZUN90Vn/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbxy0k5KKHVPZ333cti1UFj5mhVljfL4Tw7VY3dNFgSh0gZU-QrnIdz2RNdsQFYQBOIe/exec';
 
   async function request(action, args) {
     let result;
