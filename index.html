@@ -114,7 +114,7 @@
   .card.warn { border-top-color: #e0932f; }
   .klabel { font-size: 12px; color: var(--muted); }
   .kvalue { margin-top: 6px; font-size: 26px; font-weight: 700; overflow-wrap: anywhere; }
-  #value { font-size: clamp(16px, 1.6vw, 22px); line-height: 39px; }
+  .kvalue.money { font-size: clamp(16px, 1.6vw, 22px); line-height: 39px; }
   .panel { padding: 20px; }
   .panel h3 { margin: 0 0 12px; font-size: 15px; }
   .charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
@@ -250,7 +250,7 @@
     .cards { gap: 10px; }
     .card { padding: 14px; }
     .kvalue { font-size: 20px; }
-    #value { font-size: 16px; line-height: 30px; }
+    .kvalue.money { font-size: 16px; line-height: 30px; }
     .panel, fieldset { padding: 16px; }
     .search { max-width: none; }
     .filters { grid-template-columns: minmax(0, 1fr); }
@@ -301,9 +301,21 @@
         </div>
         <button class="btn" onclick="page('form')">＋ Tambah Inventaris</button>
       </div>
+      <div class="panel block">
+        <div class="filters">
+          <div class="field"><label for="dBranch">Cabang</label><select id="dBranch" onchange="pickBranch(this.value)"></select></div>
+          <div class="field"><label for="dCode">Kode cabang</label><select id="dCode" onchange="pickBranch(this.value)"></select></div>
+          <div class="field"><label for="dCategory">Kategori</label><select id="dCategory" onchange="pickCategory(this.value)"></select></div>
+          <button type="button" class="btn ghost" onclick="resetFilters()">Reset filter</button>
+        </div>
+        <div class="muted" id="dashCount" role="status"></div>
+      </div>
       <div class="cards">
         <div class="card"><div class="klabel">Total Inventaris</div><div class="kvalue" id="total">—</div></div>
-        <div class="card"><div class="klabel">Nilai Aset Saat Ini</div><div class="kvalue" id="value">—</div></div>
+        <div class="card"><div class="klabel">Harga Dapatan</div><div class="kvalue money" id="cost">—</div></div>
+        <div class="card"><div class="klabel">Akumulasi Penyusutan</div><div class="kvalue money" id="depreciation">—</div></div>
+        <div class="card"><div class="klabel">Nilai Aset Saat Ini</div><div class="kvalue money" id="value">—</div></div>
+        <div class="card"><div class="klabel">Rata-rata Penyusutan per Tahun</div><div class="kvalue" id="avgRate">—</div></div>
         <div class="card"><div class="klabel">Kategori</div><div class="kvalue" id="cats">—</div></div>
         <div class="card warn"><div class="klabel">Perlu Perhatian</div><div class="kvalue" id="attention">—</div></div>
       </div>
@@ -335,7 +347,7 @@
         <div class="filters">
           <div class="field"><label for="fBranch">Cabang</label><select id="fBranch" onchange="pickBranch(this.value)"></select></div>
           <div class="field"><label for="fCode">Kode cabang</label><select id="fCode" onchange="pickBranch(this.value)"></select></div>
-          <div class="field"><label for="fCategory">Kategori</label><select id="fCategory" onchange="render()"></select></div>
+          <div class="field"><label for="fCategory">Kategori</label><select id="fCategory" onchange="pickCategory(this.value)"></select></div>
           <button type="button" class="btn ghost" onclick="resetFilters()">Reset filter</button>
         </div>
         <div class="muted" id="resultCount" role="status"></div>
@@ -662,7 +674,7 @@ async function signOut() {
   hideSecret();
   resetForm();
   $('search').value = '';
-  ['fBranch', 'fCode', 'fCategory', 'resultCount'].forEach(id => ($(id).innerHTML = ''));
+  ['fBranch', 'fCode', 'fCategory', 'resultCount', 'dBranch', 'dCode', 'dCategory', 'dashCount'].forEach(id => ($(id).innerHTML = ''));
   resetDownload();
   page('dashboard');
   showLogin();
@@ -743,34 +755,83 @@ function fillFilters() {
   const categories = [...new Set(state.categories.concat(state.items)
     .map(x => String(x.nama_kategori || x.kategori || '')).filter(Boolean))].sort();
 
-  fillFilter('fBranch', [...branches].sort((a, b) => String(a[1]).localeCompare(String(b[1]))));
-  fillFilter('fCode', [...branches.keys()].sort().map(code => [code, code]));
+  const names = [...branches].sort((a, b) => String(a[1]).localeCompare(String(b[1])));
+  const codes = [...branches.keys()].sort().map(code => [code, code]);
+  ['fBranch', 'dBranch'].forEach(id => fillFilter(id, names));
+  ['fCode', 'dCode'].forEach(id => fillFilter(id, codes));
   const choices = categories.map(c => [c, c]);
-  if (state.items.some(x => !x.kategori)) choices.push([NO_CATEGORY, '(Tanpa kategori)']);
-  fillFilter('fCategory', choices);
+  if (state.items.some(x => !x.kategori)) choices.push([NO_CATEGORY, 'Belum dikategorikan']);
+  ['fCategory', 'dCategory'].forEach(id => fillFilter(id, choices));
 }
 
+// Filter di Dashboard dan Data Inventaris dipakai bersama.
 // Cabang dan kode cabang merujuk ke data yang sama, jadi pilihannya disamakan.
 function pickBranch(code) {
-  $('fBranch').value = code;
-  $('fCode').value = code;
+  ['fBranch', 'fCode', 'dBranch', 'dCode'].forEach(id => ($(id).value = code));
+  applyFilters();
+}
+
+function pickCategory(category) {
+  ['fCategory', 'dCategory'].forEach(id => ($(id).value = category));
+  applyFilters();
+}
+
+function applyFilters() {
   render();
+  renderDashboard();
 }
 
 function resetFilters() {
   $('search').value = '';
-  $('fCategory').value = '';
+  ['fCategory', 'dCategory'].forEach(id => ($(id).value = ''));
   pickBranch('');
+}
+
+function filteredItems() {
+  const code = $('fCode').value;
+  const category = $('fCategory').value;
+  return state.items.filter(x =>
+    (!code || String(x.kode_cabang) === code) &&
+    (!category || (category === NO_CATEGORY ? !x.kategori : String(x.kategori) === category)));
+}
+
+/* ---------- Ringkasan dashboard ---------- */
+
+function countBy(items, key, fallback) {
+  return items.reduce((counts, x) => {
+    const name = x[key] || fallback;
+    counts[name] = (counts[name] || 0) + 1;
+    return counts;
+  }, {});
+}
+
+function renderDashboard() {
+  const items = filteredItems();
+  const sum = key => items.reduce((total, x) => total + Number(x[key] || 0), 0);
+  // Akun tanpa hak melihat nilai aset juga tidak melihat harga dan penyusutan.
+  const restricted = state.summary.totalValue === null;
+  const amount = key => (restricted ? 'Terbatas' : money(sum(key)));
+  // Rata-rata hanya dari barang yang persentasenya diisi.
+  const rates = items.map(x => String(x.persen_penyusutan ?? '').trim()).filter(v => v !== '')
+    .map(Number).filter(Number.isFinite);
+  const average = rates.length ? rates.reduce((a, b) => a + b, 0) / rates.length : null;
+
+  $('dashCount').textContent = `Menampilkan ${items.length} dari ${state.items.length} inventaris`;
+  $('total').textContent = items.length;
+  $('cost').textContent = amount('harga_dapatan');
+  $('depreciation').textContent = amount('akumulasi_penyusutan');
+  $('value').textContent = amount('nilai_saat_ini');
+  $('avgRate').textContent = average === null ? '-' : average.toLocaleString('id-ID', { maximumFractionDigits: 2 }) + '%';
+  $('avgRate').title = `Dari ${rates.length} barang yang persentasenya diisi`;
+  $('cats').textContent = Object.keys(countBy(items, 'kategori', 'Belum dikategorikan')).length;
+  $('attention').textContent = items.filter(x => ['PERLU PERBAIKAN', 'RUSAK'].includes(String(x.kondisi).toUpperCase())).length;
+  $('recent').innerHTML = items.slice(0, 8).map(row).join('') || emptyRow(6, 'Tidak ada data.');
+  drawCharts();
 }
 
 function render() {
   const q = ($('search').value || '').toLowerCase();
-  const code = $('fCode').value;
-  const category = $('fCategory').value;
-  const found = state.items.filter(x =>
-    (!code || String(x.kode_cabang) === code) &&
-    (!category || (category === NO_CATEGORY ? !x.kategori : String(x.kategori) === category)) &&
-    Object.values(x).join(' ').toLowerCase().includes(q));
+  const found = filteredItems().filter(x => Object.values(x).join(' ').toLowerCase().includes(q));
 
   $('resultCount').textContent = `Menampilkan ${found.length} dari ${state.items.length} inventaris`;
 
@@ -806,8 +867,9 @@ function draw(id, data, label) {
 function drawCharts() {
   // Grafik hanya digambar saat terlihat, supaya ukurannya benar.
   if (!chartsReady || !state.user || $('dashboard').classList.contains('hidden')) return;
-  draw('catChart', state.categoryCounts, 'Kategori');
-  draw('branchChart', state.branchCounts, 'Cabang');
+  const items = filteredItems();
+  draw('catChart', countBy(items, 'kategori', 'Belum dikategorikan'), 'Kategori');
+  draw('branchChart', countBy(items, 'nama_cabang', '-'), 'Cabang');
 }
 
 window.addEventListener('resize', drawCharts);
@@ -842,18 +904,11 @@ async function init(d) {
 
   $('who').innerHTML = `<b>${esc(d.user.nama)}</b><br>${esc(d.user.role)}<br>` +
     (d.user.kode_cabang ? 'Cabang: ' + esc(d.user.kode_cabang) : 'Seluruh cabang');
-  $('total').textContent = d.summary.total;
-  $('value').textContent = d.summary.totalValue === null ? 'Terbatas' : money(d.summary.totalValue);
-  $('cats').textContent = d.summary.categories;
-  $('attention').textContent = d.summary.attention;
-  $('recent').innerHTML = d.items.slice(0, 8).map(row).join('') || emptyRow(6, 'Belum ada inventaris.');
-
   options('category', d.categories, 'nama_kategori', 'nama_kategori');
   options('branch', d.branches.filter(mine), 'kode_cabang', 'nama_cabang');
   options('room', d.rooms.filter(mine), 'kode_ruangan', 'nama_ruangan');
   fillFilters();
-  render();
-  drawCharts();
+  applyFilters();
 }
 
 /* ---------- Cabang & ruangan ---------- */
