@@ -749,7 +749,7 @@ function fillFilters() {
   const all = ['SUPER_USER', 'HOLDING'].includes(state.user.role);
   const branches = new Map();
   state.branches
-    .filter(b => all || String(b.kode_cabang) === state.user.kode_cabang)
+    .filter(b => all || String(state.user.kode_cabang).split(',').includes(String(b.kode_cabang)))
     .concat(state.items)
     .forEach(x => {
       const code = String(x.kode_cabang || '');
@@ -903,7 +903,7 @@ async function init(d) {
   $('navUsers').classList.toggle('hidden', d.user.role !== 'SUPER_USER');
   $('navMaster').classList.toggle('hidden', d.user.role !== 'SUPER_USER');
   options('uBranch', d.branches, 'kode_cabang', 'nama_cabang');
-  const mine = x => isHolding || String(x.kode_cabang) === d.user.kode_cabang;
+  const mine = x => isHolding || String(d.user.kode_cabang).split(',').includes(String(x.kode_cabang));
 
   $('who').innerHTML = `<b>${esc(d.user.nama)}</b><br>${esc(d.user.role)}<br>` +
     (d.user.kode_cabang ? 'Cabang: ' + esc(d.user.kode_cabang) : 'Seluruh cabang');
@@ -1070,6 +1070,9 @@ function editUser(i) {
   Object.keys(users[i]).forEach(key => {
     if (form.elements[key]) form.elements[key].value = users[i][key];
   });
+  toggleBranchMulti();
+  const chosen = String(users[i].kode_cabang || '').split(',');
+  Array.from($('uBranch').options).forEach(o => (o.selected = chosen.includes(o.value)));
   $('uName').readOnly = true;
   $('userTitle').textContent = 'Ubah user';
   form.scrollIntoView();
@@ -1077,9 +1080,18 @@ function editUser(i) {
 
 function resetUserForm() {
   $('userForm').reset();
+  toggleBranchMulti();
   $('uName').readOnly = false;
   $('userTitle').textContent = 'Tambah user';
 }
+
+/** Manajer bisa pilih beberapa cabang (Ctrl+klik di laptop). */
+function toggleBranchMulti() {
+  const multi = $('uRole').value === 'MANAJER';
+  $('uBranch').multiple = multi;
+  $('uBranch').size = multi ? 5 : 0;
+}
+$('uRole').addEventListener('change', toggleBranchMulti);
 
 function showSecret(result) {
   $('secretText').innerHTML = `Username: <b>${esc(result.username)}</b> &nbsp; Password: <b>${esc(result.password)}</b>`;
@@ -1098,6 +1110,7 @@ async function submitUser(e) {
   btn.disabled = true;
   try {
     const form = Object.fromEntries(new FormData($('userForm')).entries());
+    form.kode_cabang = Array.from($('uBranch').selectedOptions).map(o => o.value).filter(Boolean).join(',');
     const result = await call('saveUser', token, form, !$('uName').readOnly);
     resetUserForm();
     if (result.password) showSecret(result);
@@ -1181,7 +1194,7 @@ function resetForm() {
   $('saveBtn').textContent = 'Simpan Inventaris';
   if (state.user) {
     const all = ['SUPER_USER', 'HOLDING'].includes(state.user.role);
-    const mine = x => all || String(x.kode_cabang) === state.user.kode_cabang;
+    const mine = x => all || String(state.user.kode_cabang).split(',').includes(String(x.kode_cabang));
     options('room', state.rooms.filter(mine), 'kode_ruangan', 'nama_ruangan');
   }
   updateCalc();
@@ -1241,6 +1254,7 @@ function fileData(file) {
     reader.readAsDataURL(file);
   });
 }
+
 async function compressImage(file, max = 1280, quality = 0.75) {
   const bmp = await createImageBitmap(file);
   const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
@@ -1253,6 +1267,7 @@ async function compressImage(file, max = 1280, quality = 0.75) {
   ctx.drawImage(bmp, 0, 0, c.width, c.height);
   return c.toDataURL('image/jpeg', quality);
 }
+
 async function save(e) {
   e.preventDefault();
   const btn = $('saveBtn');
