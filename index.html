@@ -1241,7 +1241,18 @@ function fileData(file) {
     reader.readAsDataURL(file);
   });
 }
-
+async function compressImage(file, max = 1280, quality = 0.75) {
+  const bmp = await createImageBitmap(file);
+  const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * scale);
+  c.height = Math.round(bmp.height * scale);
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.drawImage(bmp, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', quality);
+}
 async function save(e) {
   e.preventDefault();
   const btn = $('saveBtn');
@@ -1261,7 +1272,7 @@ async function save(e) {
 
     const urls = [];
     for (const file of files) {
-      const uploaded = await call('uploadPhoto', token, await fileData(file), file.name);
+      const uploaded = await call('uploadPhoto', token, await compressImage(file), file.name);
       urls.push(uploaded.url);
     }
     // Tanpa foto baru, kolom foto tidak dikirim supaya foto lama tidak terhapus.
