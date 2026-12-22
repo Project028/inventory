@@ -400,8 +400,11 @@
             <div class="field"><label>Nomor invoice</label><input name="nomor_invoice"></div>
             <div class="field"><label>Harga dapatan (Rp)</label><input type="number" min="0" name="harga_dapatan"></div>
             <div class="field"><label>Penyusutan per tahun (%)</label><input type="number" min="0" max="100" step="0.01" name="persen_penyusutan" placeholder="Contoh: 20"></div>
+            <div class="field"><label>Umur penyusutan (tahun)</label><input type="number" min="0" step="1" name="umur_penyusutan_tahun" placeholder="Contoh: 5"></div>
+            <div class="field"><label>Nilai residu (Rp)</label><input type="number" min="0" name="nilai_residu" placeholder="Nilai sisa di akhir umur"></div>
             <div class="field"><label>Akumulasi penyusutan (otomatis)</label><input id="calcDepreciation" class="auto" readonly tabindex="-1"></div>
             <div class="field"><label>Nilai saat ini (otomatis)</label><input id="calcValue" class="auto" readonly tabindex="-1"></div>
+            <div class="muted wide" id="calcMethod"></div>
           </div>
         </fieldset>
 
@@ -1011,6 +1014,9 @@ async function openDetail(id) {
     ['Tanggal dapatan', x.tanggal_dapatan],
     ['Harga dapatan', money(x.harga_dapatan)],
     ['Penyusutan per tahun', String(x.persen_penyusutan ?? '') === '' ? '-' : x.persen_penyusutan + '%'],
+    ['Umur penyusutan', Number(x.umur_penyusutan_tahun || 0) ? x.umur_penyusutan_tahun + ' tahun' : '-'],
+    ['Nilai residu', String(x.nilai_residu ?? '') === '' ? '-' : money(x.nilai_residu)],
+    ['Usia aset', assetAge(x.tanggal_dapatan)],
     ['Akumulasi penyusutan', money(x.akumulasi_penyusutan)],
     ['Nilai saat ini', money(x.nilai_saat_ini)],
     ['Detail dimensi / lokasi', x.detail_dimensi, true],
@@ -1117,6 +1123,26 @@ async function resetPassword(i) {
 
 let editingId = '';
 
+/** Keterangan cara hitung, urutannya mengikuti currentValue. */
+function methodText(x) {
+  if (!Number(x.harga_dapatan || 0) || !x.tanggal_dapatan) return 'Belum disusutkan: isi harga dan tanggal dapatan.';
+  if (String(x.persen_penyusutan ?? '') !== '') {
+    return 'Dihitung dari persentase per tahun. Umur dan nilai residu tidak dipakai; kosongkan persentase untuk memakainya.';
+  }
+  if (Number(x.umur_penyusutan_tahun || 0)) return 'Dihitung dari umur penyusutan dan nilai residu.';
+  return 'Belum disusutkan: isi persentase atau umur penyusutan.';
+}
+
+/** Lama aset dimiliki, dari tanggal dapatan sampai hari ini. */
+function assetAge(date) {
+  const start = new Date(date + 'T00:00:00');
+  const now = new Date();
+  if (!date || isNaN(start.getTime()) || start > now) return '-';
+  const months = (now.getFullYear() - start.getFullYear()) * 12 + now.getMonth() - start.getMonth()
+    - (now.getDate() < start.getDate() ? 1 : 0);
+  return `${Math.floor(months / 12)} tahun ${months % 12} bulan`;
+}
+
 /** Rumusnya sama dengan calculateValue_ di Code.gs. */
 function currentValue(x) {
   const cost = Number(x.harga_dapatan || 0);
@@ -1141,6 +1167,7 @@ function updateCalc() {
   const value = currentValue(x);
   $('calcValue').value = money(value);
   $('calcDepreciation').value = money(Number(x.harga_dapatan || 0) - value);
+  $('calcMethod').textContent = methodText(x);
 }
 
 $('frm').addEventListener('input', updateCalc);
@@ -1227,6 +1254,10 @@ async function save(e) {
 
     const tooBig = files.find(f => f.size > 5 * 1024 * 1024);
     if (tooBig) throw Error('Foto ' + tooBig.name + ' melebihi 5 MB.');
+
+    if (Number(form.nilai_residu || 0) > Number(form.harga_dapatan || 0)) {
+      throw Error('Nilai residu tidak boleh lebih besar dari harga dapatan.');
+    }
 
     const urls = [];
     for (const file of files) {
