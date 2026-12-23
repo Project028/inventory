@@ -4,6 +4,7 @@ const EXCELJS_URL = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min
 
 // [judul kolom, nama field, lebar]. Tanda * = wajib.
 const TEMPLATE_COLUMNS = [
+  ['Nomor Inventaris', 'nomor_inventaris', 22],
   ['Nama Inventaris *', 'nama_inventaris', 30], ['Nama Detail', 'nama_detail', 24],
   ['Kategori', 'kategori', 18], ['Kode Cabang *', 'kode_cabang', 15], ['Kode Ruangan', 'kode_ruangan', 16],
   ['Merk', 'merk_brand', 16], ['Model / Tipe', 'model_tipe', 16], ['Nomor Seri', 'nomor_seri_pabrik', 20],
@@ -31,7 +32,7 @@ function loadExcel() {
 }
 
 const allBranchUser = () => ['SUPER_USER', 'HOLDING'].includes(state.user.role);
-const myBranches = () => state.branches.filter(b => allBranchUser() || String(b.kode_cabang) === state.user.kode_cabang);
+const myBranches = () => state.branches.filter(b => allBranchUser() || String(state.user.kode_cabang).split(',').includes(String(b.kode_cabang)));
 
 function openDownload() {
   options('repBranch', myBranches(), 'kode_cabang', 'nama_cabang');
@@ -131,7 +132,7 @@ function downloadTemplate(button) {
       ['Tanggal: YYYY-MM-DD, contoh 2026-12-21.'],
       ['Harga: angka saja, contoh 1500000. Penyusutan: 20 artinya 20% per tahun.'],
       ['Kondisi kosong dianggap BAIK, status kosong dianggap AKTIF.'],
-      ['Maksimal 500 baris per upload. Nomor inventaris dibuat otomatis.'],
+      ['Maksimal 2000 baris per upload. Data baru: kosongkan Nomor Inventaris.'],
       [''],
       ['Kode cabang: ' + myBranches().map(b => `${b.kode_cabang} = ${b.nama_cabang}`).join('; ')],
       ...rooms.map(r => [`Ruangan ${r.kode_ruangan} = ${r.nama_ruangan} (cabang ${r.kode_cabang})`])
@@ -172,7 +173,7 @@ async function readRows(file) {
   } catch (e) {
     throw Error('File tidak bisa dibaca. Pakai format .xlsx dari template.');
   }
-  const sheet = book.getWorksheet('Data');
+  const sheet = book.getWorksheet('Data') || book.getWorksheet('Data Aset');
   if (!sheet) throw Error('Sheet "Data" tidak ada. Pakai template dari menu ini.');
 
   const clean = v => String(v ?? '').replace('*', '').trim().toLowerCase();
@@ -199,7 +200,7 @@ function importExcel(button) {
     if (!file) throw Error('Pilih file Excel dulu.');
     const rows = await readRows(file);
     if (!rows.length) throw Error('Sheet "Data" masih kosong.');
-    if (rows.length > 500) throw Error('Maksimal 500 baris per upload.');
+    if (rows.length > 2000) throw Error('Maksimal 2000 baris per upload.');
     if (!confirm(`Import ${rows.length} baris data?`)) return;
 
     const info = $('importInfo');
@@ -218,7 +219,7 @@ function importExcel(button) {
       return;
     }
     $('importFile').value = '';
-    info.textContent = `Berhasil: ${result.saved} aset tersimpan.`;
+    info.textContent = `Berhasil: ${result.saved} aset baru, ${result.updated} aset dilengkapi.`;
     await init();
   });
 }
@@ -242,7 +243,7 @@ function downloadReport(button) {
     const money = ['harga_dapatan', 'akumulasi_penyusutan', 'nilai_saat_ini'];
 
     detail.columns = [
-      ['Nomor Inventaris', 'nomor_inventaris', 22], ...TEMPLATE_COLUMNS,
+      ...TEMPLATE_COLUMNS,
       ['Nama Cabang', 'nama_cabang', 20], ['Nama Ruangan', 'nama_ruangan', 20],
       ['Akumulasi Penyusutan', 'akumulasi_penyusutan', 23], ['Nilai Saat Ini', 'nilai_saat_ini', 18]
     ].map(([header, key, width]) => ({ header: header.replace(' *', ''), key, width }));
